@@ -1,0 +1,10 @@
+jarvis_index.sqlite3*
+build/
+release/
+work/
+__pycache__/
+*.py[cod]
+*.spec
+.env
+.env.*
+!.env.example

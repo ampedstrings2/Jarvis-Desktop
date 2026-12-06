@@ -1,0 +1,3 @@
+# Build-time packager and optional PDF text extraction for file search.
+pyinstaller>=6.14,<7
+pypdf>=5.0,<7
