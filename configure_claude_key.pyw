@@ -82,7 +82,7 @@ def main():
         try: save_claude_config(value, selected, endpoint, tavily.get().strip(), model.get().strip())
         except Exception as exc:
             messagebox.showerror("Jarvis", f"Could not save encrypted settings:\n{exc}", parent=root); return
-        key.set(""); confirm.set(""); messagebox.showinfo("Jarvis", "AI connection saved encrypted. Restart Jarvis to load it.", parent=root); root.destroy()
+        key.set(""); confirm.set(""); messagebox.showinfo("Jarvis", "AI connection saved encrypted. Jarvis reloads it the next time you chat or start live news.", parent=root); root.destroy()
     buttons = ttk.Frame(frame); buttons.pack(fill="x")
     ttk.Button(buttons, text="Cancel", command=root.destroy).pack(side="right")
     ttk.Button(buttons, text="Save securely", command=save).pack(side="right", padx=(0, 8))

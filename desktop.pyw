@@ -585,6 +585,7 @@ class JarvisDesktop:
         message = self.prompt.get().strip()
         if not message:
             return
+        self._refresh_provider_config()
         if re.search(r"\b(?:open|launch|go to)\s+(?:the\s+)?youtube\b", message, re.I):
             self.prompt.delete(0, "end")
             self._append("You", message, "user")
@@ -609,7 +610,10 @@ class JarvisDesktop:
         self._refresh_chat_history()
         include = self.share_context.get()
         use_memory = self.use_memory.get()
-        self.chat_status.configure(text="AI CHAT · Preparing your response and optional local context…")
+        if self._needs_web_search(message):
+            self.chat_status.configure(text="WEB SEARCH · Gathering sources, then preparing your answer…")
+        else:
+            self.chat_status.configure(text="AI CHAT · Preparing your response and optional local context…")
         self.online_status.configure(text="◌ THINKING", foreground="#ffd166")
         prior_history = list(self.history[:-1])
         threading.Thread(target=self._chat_worker, args=(message, include, use_memory, prior_history,
@@ -684,10 +688,17 @@ class JarvisDesktop:
 
     @staticmethod
     def _needs_web_search(message: str) -> bool:
-        return bool(re.search(
-            r"\b(?:google|search\s+(?:the\s+)?(?:web|internet|online)|look\s+up\s+(?:online|on\s+the\s+web)|"
-            r"find\s+(?:online|on\s+google)|latest|current|today|right\s+now|breaking|headlines|news)\b",
-            message, re.I))
+        local_scope = re.search(
+            r"\b(?:my|this|local)\s+(?:files?|folders?|drives?|pc|computer|laptop|downloads?|documents?)\b|"
+            r"\b(?:in|on|inside)\s+(?:my\s+)?(?:pc|computer|laptop|downloads?|folders?|drives?)\b",
+            message, re.I)
+        explicit_web = re.search(
+            r"\b(?:web|internet|online|google|news|headlines|breaking|latest|recent|current|today|tonight|right\s+now)\b",
+            message, re.I)
+        if local_scope and not explicit_web:
+            return False
+        return bool(explicit_web or re.search(
+            r"\b(?:search|browse|look\s+up|find|check|verify)\b", message, re.I))
 
     @staticmethod
     def _tavily_search(query: str, api_key: str, topic: str = "news") -> list[dict]:
@@ -806,6 +817,7 @@ class JarvisDesktop:
             self.events.put(("chat", f"Could not complete the request: {exc}", [], conversation_id))
 
     def toggle_live_watch(self):
+        self._refresh_provider_config()
         if self.live_enabled:
             self.live_enabled = False
             self.live_stop.set()
@@ -824,6 +836,12 @@ class JarvisDesktop:
         self.chat_status.configure(text=f"LIVE WATCH · {self.live_topic} · Refreshing every 15 minutes")
         threading.Thread(target=self._live_loop, args=(self.live_topic, dict(self.provider_config),
             self.tavily_api_key, self.live_stop, self.response_mode.get()), daemon=True).start()
+
+    def _refresh_provider_config(self):
+        """Reload encrypted provider settings so key changes take effect without restarting."""
+        self.provider_config = load_claude_config()
+        self.api_key = self.provider_config.get("api_key", "")
+        self.tavily_api_key = self.provider_config.get("tavily_api_key", "")
 
     def _live_loop(self, topic: str, provider_config: dict[str, str], tavily_api_key: str,
                    stop_event: threading.Event, response_mode: str = "Fast"):

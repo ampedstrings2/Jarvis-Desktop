@@ -1,6 +1,6 @@
-# J.A.R.V.I.S. Desktop v1.0.0
+# J.A.R.V.I.S. Desktop v1.0.1
 
-First release of the Windows desktop assistant.
+Maintenance update for the Windows desktop assistant.
 
 ## Highlights
 
@@ -9,6 +9,13 @@ First release of the Windows desktop assistant.
 - Optional Windows speech output with J.A.R.V.I.S., Natural, and Bright voice profiles, plus Gentle, Natural, and Brisk pacing.
 - Local file and folder search, separate live-news briefing, reminders, YouTube channel checks, and unsent Gmail draft creation.
 - Provider keys are configured by each user and protected for that Windows account. No user keys, chat memory, or local file index are included in this installer.
+
+## Fixes in v1.0.1
+
+- Broader recognition of explicit web-search requests such as “search for data about …” and “look up …”.
+- Local PC, folder, and Downloads searches remain separate from web search.
+- Saved AI and Tavily credentials are reloaded before chat and live-news searches, so newly saved settings take effect without restarting Jarvis.
+- Chat status indicates when a web search is underway.
 
 ## Install
 
